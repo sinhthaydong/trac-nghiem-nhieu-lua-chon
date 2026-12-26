@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SINHHOCTHAYDONG - Trò Chơi Tương Tác Sinh Học Thầy Đồng</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <style>
+        :root {
+            --primary: #15803d;
+            --primary-dark: #166534;
+            --primary-light: #dcfce7;
+            --bg: #f0fdf4;
+            --card: #ffffff;
+            --text: #1e293b;
+            --opt-a: #ef4444;
+            --opt-b: #3b82f6;
+            --opt-c: #f59e0b;
+            --opt-d: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(21, 128, 61, 0.15);
+            padding: 30px;
+            position: relative;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: var(--primary-dark);
+            font-size: 2.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        header p {
+            color: #475569;
+            margin-top: 6px;
+            font-size: 1.05rem;
+            font-weight: 500;
+        }
+
+        .setup-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .guide-note {
+            background: #fefce8;
+            border: 1px solid #fef08a;
+            color: #854d0e;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            line-height: 1.6;
+        }
+
+        .upload-box {
+            border: 3px dashed #4ade80;
+            background: #f0fdf4;
+            border-radius: 15px;
+            padding: 35px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .upload-box:hover {
+            background: #dcfce7;
+            border-color: var(--primary);
+        }
+
+        .upload-box input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.1s, background 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: #059669;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .btn-secondary {
+            background: #475569;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .preview-list {
+            max-height: 320px;
+            overflow-y: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 15px;
+            background: #f8fafc;
+            display: none;
+        }
+
+        .preview-item {
+            background: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .preview-item .correct-tag {
+            color: #059669;
+            font-weight: bold;
+            background: #d1fae5;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.92rem;
+        }
+
+        /* Màn hình chơi game */
+        .game-section {
+            display: none;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f5f9;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .timer {
+            background: #fee2e2;
+            color: #dc2626;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 1.35rem;
+        }
+
+        .question-box {
+            background: #14532d;
+            color: white;
+            padding: 32px 25px;
+            border-radius: 16px;
+            font-size: 1.65rem;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(20, 83, 45, 0.25);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option-btn {
+            padding: 22px 25px;
+            border: none;
+            border-radius: 16px;
+            color: white;
+            font-size: 1.35rem;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            filter: brightness(1.08);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        .opt-0 { background: var(--opt-a); }
+        .opt-1 { background: var(--opt-b); }
+        .opt-2 { background: var(--opt-c); }
+        .opt-3 { background: var(--opt-d); }
+
+        .opt-letter {
+            background: rgba(255, 255, 255, 0.25);
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 1.4rem;
+        }
+
+        .option-btn.correct-ans {
+            background: #16a34a !important;
+            opacity: 1 !important;
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(22, 163, 74, 0.75);
+            border: 4px solid #bbf7d0;
+        }
+
+        .option-btn.wrong-ans {
+            background: #475569 !important;
+            opacity: 0.5 !important;
+        }
+
+        .game-controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Màn hình tổng kết */
+        .result-section {
+            display: none;
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        .score-circle {
+            width: 170px;
+            height: 170px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            font-size: 2.6rem;
+            font-weight: bold;
+            box-shadow: 0 10px 25px rgba(21, 128, 61, 0.35);
+        }
+
+        .score-circle span {
+            font-size: 1rem;
+            font-weight: normal;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🧬 SINHHOCTHAYDONG</h1>
+        <p>Hệ thống trò chơi trắc nghiệm tương tác - Sinh học Thầy Đồng</p>
+    </header>
+
+    <!-- 1. MÀN HÌNH TẢI ĐỀ -->
+    <div id="setupScreen" class="setup-section">
+        <div class="guide-note">
+            <strong>📌 Quy chuẩn file Word (.docx) để nhận diện chính xác 100%:</strong><br>
+            • Mỗi câu bắt đầu bằng chữ <b>Câu 1:</b>, <b>Câu 2.</b> hoặc <b>1.</b><br>
+            • Các đáp án bắt đầu bằng <b>A.</b>, <b>B.</b>, <b>C.</b>, <b>D.</b> (có thể nằm trên cùng 1 dòng hoặc xuống dòng).<br>
+            • <b>Đáp án đúng:</b> Gạch chân (<u>Underline</u>) chữ cái (<u>A.</u>) hoặc toàn bộ nội dung đáp án đúng trong file Word.
+        </div>
+
+        <label class="upload-box" for="wordInput">
+            <div class="upload-icon">📄</div>
+            <h3>Bấm vào đây để chọn file đề Word (.docx)</h3>
+            <p style="color: #64748b; margin-top: 6px;">Đọc trực tiếp file .docx trên máy tính, tự động tách câu và bắt đáp án gạch chân</p>
+            <input type="file" id="wordInput" accept=".docx">
+        </label>
+
+        <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" onclick="loadSampleQuestions()">🎲 Dùng thử 5 câu hỏi mẫu</button>
+            <button type="button" id="startBtn" class="btn btn-success" style="display: none;" onclick="startGame()">🚀 BẮT ĐẦU TRÒ CHƠI (<span id="qCount">0</span> câu)</button>
+        </div>
+
+        <div id="previewContainer" class="preview-list"></div>
+    </div>
+
+    <!-- 2. MÀN HÌNH CHƠI GAME -->
+    <div id="gameScreen" class="game-section">
+        <div class="game-header">
+            <div>Câu <span id="currentIdx">1</span> / <span id="totalIdx">10</span></div>
+            <div class="timer">⏱️ <span id="timeLeft">20</span>s</div>
+            <div>Điểm: <span id="scoreDisplay" style="color: var(--primary);">0</span></div>
+        </div>
+
+        <div id="questionText" class="question-box">
+            Nội dung câu hỏi sẽ hiển thị ở đây...
+        </div>
+
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="game-controls">
+            <button type="button" class="btn btn-secondary" onclick="resetToHome()">🏠 Đổi bộ đề</button>
+            <button type="button" id="nextBtn" class="btn" style="display: none;" onclick="nextQuestion()">Câu tiếp theo ➡️</button>
+        </div>
+    </div>
+
+    <!-- 3. MÀN HÌNH TỔNG KẾT -->
+    <div id="resultScreen" class="result-section">
+        <h2 style="font-size: 2rem; color: var(--primary-dark);">🎉 HOÀN THÀNH PHẦN THI!</h2>
+        <div class="score-circle">
+            <div id="finalScore">0/10</div>
+            <span>Câu trả lời đúng</span>
+        </div>
+        <p id="feedbackText" style="font-size: 1.35rem; margin-bottom: 25px; color: #334155; font-weight: 600;"></p>
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <button type="button" class="btn" onclick="startGame()">🔄 Chơi lại bộ đề này</button>
+            <button type="button" class="btn btn-secondary" onclick="resetToHome()">📂 Tải bộ đề mới</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timerInterval = null;
+    let timeLeft = 20;
+    const TIME_PER_QUESTION = 20;
+
+    let audioCtx = null;
+
+    function getAudioContext() {
+        if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (AudioContextClass) {
+                audioCtx = new AudioContextClass();
+            }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        return audioCtx;
+    }
+
+    function playSound(type) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+
+        const now = ctx.currentTime;
+
+        if (type === 'correct') {
+            // Âm thanh chúc mừng vui tươi
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((freq, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, now + i * 0.09);
+                gain.gain.setValueAtTime(0.25, now + i * 0.09);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.35);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now + i * 0.09);
+                osc.stop(now + i * 0.09 + 0.36);
+            });
+        } else if (type === 'wrong') {
+            // Âm thanh thất vọng kiểu kèn trombone (Wah-wah-wah-waaaah)
+            const sadNotes = [
+                { freq: 311.13, start: 0.00, dur: 0.25, slideTo: 293.66 },
+                { freq: 293.66, start: 0.28, dur: 0.25, slideTo: 277.18 },
+                { freq: 277.18, start: 0.56, dur: 0.25, slideTo: 261.63 },
+                { freq: 261.63, start: 0.84, dur: 0.75, slideTo: 220.00 }
+            ];
+
+            sadNotes.forEach(n => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(n.freq, now + n.start);
+                osc.frequency.linearRampToValueAtTime(n.slideTo, now + n.start + n.dur);
+
+                // Bộ lọc làm tiếng kèn ấm và giống gameshow hơn
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(900, now + n.start);
+
+                gain.gain.setValueAtTime(0.22, now + n.start);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(now + n.start);
+                osc.stop(now + n.start + n.dur + 0.02);
+            });
+        }
+    }
+
+    // Đọc trực tiếp file .docx bằng JSZip và phân tích XML của Word
+    document.getElementById('wordInput').addEventListener('change', async function(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        try {
+            if (typeof JSZip === 'undefined') {
+                alert("Đang tải thư viện giải nén Word, thầy vui lòng kiểm tra kết nối Internet và thử lại!");
+                return;
+            }
+
+            const arrayBuffer = await file.arrayBuffer();
+            const zip = await JSZip.loadAsync(arrayBuffer);
+            const docXmlFile = zip.file("word/document.xml");
+
+            if (!docXmlFile) {
+                alert("File không đúng định dạng Word (.docx) chuẩn!");
+                return;
+            }
+
+            const xmlText = await docXmlFile.async("text");
+            parseWordXmlToQuestions(xmlText);
+        } catch (err) {
+            alert("Có lỗi khi đọc file Word: " + err.message);
+        } finally {
+            event.target.value = '';
+        }
+    });
+
+    function parseWordXmlToQuestions(xmlString) {
+        const parser = new DOMParser();
+        const xmlDoc = parser.parseFromString(xmlString, "application/xml");
+        const paragraphs = xmlDoc.getElementsByTagName("w:p");
+
+        let lines = [];
+
+        for (let p = 0; p < paragraphs.length; p++) {
+            const pNode = paragraphs[p];
+            const runs = pNode.getElementsByTagName("w:r");
+            let lineStr = "";
+
+            for (let r = 0; r < runs.length; r++) {
+                const rNode = runs[r];
+                const rPr = rNode.getElementsByTagName("w:rPr")[0];
+                let isUnderlined = false;
+
+                if (rPr) {
+                    const uTags = rPr.getElementsByTagName("w:u");
+                    if (uTags.length > 0) {
+                        const val = uTags[0].getAttribute("w:val");
+                        if (!val || val !== "none") {
+                            isUnderlined = true;
+                        }
+                    }
+                }
+
+                // Lấy toàn bộ text trong run
+                const tTags = rNode.getElementsByTagName("w:t");
+                let runText = "";
+                for (let t = 0; t < tTags.length; t++) {
+                    runText += tTags[t].textContent;
+                }
+
+                if (runText) {
+                    if (isUnderlined) {
+                        lineStr += " [U]" + runText + "[/U] ";
+                    } else {
+                        lineStr += runText;
+                    }
+                }
+            }
+
+            lineStr = lineStr.replace(/\s+/g, ' ').trim();
+            if (lineStr) {
+                lines.push(lineStr);
+            }
+        }
+
+        let fullText = lines.join('
+');
+
+        // Tách câu hỏi dựa vào: Câu 1:, Câu 1., Bài 1:, 1., 1) ở đầu dòng
+        fullText = fullText.replace(/(?:^|
+)\s*(?:\[U\]\s*)?(?:Câu|Bài)?\s*(\d+)\s*(?:\[\/U\]\s*)?[:.)]/gi, '
+###Q_SPLIT###
+');
+
+        const rawBlocks = fullText.split('###Q_SPLIT###').map(b => b.trim()).filter(b => b.length > 0);
+        const parsedQuestions = [];
+
+        rawBlocks.forEach(block => {
+            // Tách các đáp án A., B., C., D. (kể cả khi nằm chung 1 hàng ngang)
+            let normalizedBlock = block.replace(/(?:^|\s)(\[U\]\s*)?([A-D])\s*(?:\[\/U\]\s*)?[:.)]/g, '
+###OPT_$2### $1');
+
+            const parts = normalizedBlock.split('
+###OPT_');
+            if (parts.length >= 3) {
+                let qText = parts[0].replace(/\[U\]|\[\/U\]/g, '').replace(/\s+/g, ' ').trim();
+                let opts = [];
+                let correctIndex = -1;
+
+                for (let i = 1; i < parts.length; i++) {
+                    let optRaw = parts[i].substring(4).trim();
+                    if (optRaw.includes('[U]')) {
+                        correctIndex = opts.length;
+                    }
+                    let cleanOpt = optRaw.replace(/\[U\]|\[\/U\]/g, '').replace(/\s+/g, ' ').trim();
+                    opts.push(cleanOpt);
+                }
+
+                if (correctIndex === -1) correctIndex = 0;
+
+                if (qText && opts.length >= 2) {
+                    parsedQuestions.push({
+                        question: qText,
+                        options: opts.slice(0, 4),
+                        answer: correctIndex
+                    });
+                }
+            }
+        });
+
+        if (parsedQuestions.length === 0) {
+            alert("Không tìm thấy câu hỏi nào đúng định dạng! Thầy vui lòng kiểm tra lại cấu trúc Câu 1: ... A. ... B. ... trong file Word.");
+            return;
+        }
+
+        questions = parsedQuestions;
+        renderPreview();
+    }
+
+    function renderPreview() {
+        const previewDiv = document.getElementById('previewContainer');
+        const startBtn = document.getElementById('startBtn');
+        const qCountSpan = document.getElementById('qCount');
+
+        previewDiv.innerHTML = `<h4 style="margin-bottom: 12px; color: #14532d; font-size: 1.1rem;">✅ Đã nhận diện thành công ${questions.length} câu hỏi:</h4>`;
+        const letters = ['A', 'B', 'C', 'D'];
+
+        questions.forEach((q, index) => {
+            const ansLetter = letters[q.answer] || 'A';
+            const ansText = q.options[q.answer] || '';
+            previewDiv.innerHTML += `
+                <div class="preview-item">
+                    <div><strong>Câu ${index + 1}:</strong> ${q.question}</div>
+                    <div style="margin-top: 6px; font-size: 0.95rem; color: #475569;">
+                        Đáp án đúng: <span class="correct-tag">${ansLetter}. ${ansText}</span>
+                    </div>
+                </div>
+            `;
+        });
+
+        previewDiv.style.display = 'block';
+        qCountSpan.textContent = questions.length;
+        startBtn.style.display = 'inline-flex';
+    }
+
+    function loadSampleQuestions() {
+        questions = [
+            {
+                question: "Cơ quan nào của thực vật có chức năng chính là thực hiện quá trình quang hợp?",
+                options: ["Rễ cây", "Thân cây", "Lá cây", "Hoa"],
+                answer: 2
+            },
+            {
+                question: "Đơn vị cơ bản cấu tạo nên mọi cơ thể sinh vật là gì?",
+                options: ["Tế bào", "Mô", "Cơ quan", "Hệ cơ quan"],
+                answer: 0
+            },
+            {
+                question: "Nhóm sinh vật nào sau đây thuộc giới Nguyên sinh?",
+                options: ["Vi khuẩn E.coli", "Trùng roi xanh", "Nấm rơm", "Cây dương xỉ"],
+                answer: 1
+            },
+            {
+                question: "Bào quan nào được ví như 'nhà máy năng lượng' của tế bào nhân thực?",
+                options: ["Lục lạp", "Không bào", "Bộ máy Golgi", "Ti thể"],
+                answer: 3
+            },
+            {
+                question: "Trong phân loại sinh giới, bậc phân loại nào là thấp nhất và cơ bản nhất?",
+                options: ["Chi (Giống)", "Họ", "Loài", "Bộ"],
+                answer: 2
+            }
+        ];
+        renderPreview();
+    }
+
+    function startGame() {
+        if (questions.length === 0) return;
+        getAudioContext();
+        currentQuestionIndex = 0;
+        score = 0;
+
+        document.getElementById('setupScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
+        document.getElementById('gameScreen').style.display = 'block';
+
+        document.getElementById('totalIdx').textContent = questions.length;
+        document.getElementById('scoreDisplay').textContent = score;
+
+        showQuestion();
+    }
+
+    function showQuestion() {
+        clearInterval(timerInterval);
+        timeLeft = TIME_PER_QUESTION;
+        document.getElementById('timeLeft').textContent = timeLeft;
+        document.getElementById('nextBtn').style.display = 'none';
+
+        const q = questions[currentQuestionIndex];
+        document.getElementById('currentIdx').textContent = currentQuestionIndex + 1;
+        document.getElementById('questionText').textContent = q.question;
+
+        const optionsContainer = document.getElementById('optionsContainer');
+        optionsContainer.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+
+        q.options.forEach((optText, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `option-btn opt-${idx}`;
+            btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span> <span>${optText}</span>`;
+            btn.onclick = () => selectAnswer(idx, btn);
+            optionsContainer.appendChild(btn);
+        });
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('timeLeft').textContent = timeLeft;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeOut();
+            }
+        }, 1000);
+    }
+
+    function selectAnswer(selectedIdx, selectedBtn) {
+        clearInterval(timerInterval);
+        const q = questions[currentQuestionIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+
+        allBtns.forEach(btn => btn.disabled = true);
+
+        if (selectedIdx === q.answer) {
+            selectedBtn.classList.add('correct-ans');
+            score++;
+            document.getElementById('scoreDisplay').textContent = score;
+            playSound('correct');
+        } else {
+            selectedBtn.classList.add('wrong-ans');
+            if (allBtns[q.answer]) {
+                allBtns[q.answer].classList.add('correct-ans');
+            }
+            playSound('wrong');
+        }
+
+        document.getElementById('nextBtn').style.display = 'inline-flex';
+    }
+
+    function handleTimeOut() {
+        const q = questions[currentQuestionIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === q.answer) {
+                btn.classList.add('correct-ans');
+            } else {
+                btn.classList.add('wrong-ans');
+            }
+        });
+        playSound('wrong');
+        document.getElementById('nextBtn').style.display = 'inline-flex';
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex++;
+        if (currentQuestionIndex < questions.length) {
+            showQuestion();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'block';
+        document.getElementById('finalScore').textContent = `${score}/${questions.length}`;
+
+        const ratio = score / questions.length;
+        let msg = "";
+        if (ratio === 1) msg = "🌟 Xuất sắc! Trả lời đúng tuyệt đối tất cả câu hỏi!";
+        else if (ratio >= 0.7) msg = "👏 Rất tốt! Nắm vững kiến thức Sinh học!";
+        else if (ratio >= 0.5) msg = "👍 Khá tốt! Cần ôn tập thêm một chút nhé!";
+        else msg = "💪 Cố gắng hơn ở lượt chơi sau nhé!";
+
+        document.getElementById('feedbackText').textContent = msg;
+    }
+
+    function resetToHome() {
+        clearInterval(timerInterval);
+        document.getElementById('gameScreen').style.display = 'none';
+        document.getElementById('resultScreen').style.display = 'none';
+        document.getElementById('setupScreen').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
